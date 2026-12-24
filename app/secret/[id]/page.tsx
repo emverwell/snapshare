@@ -1,9 +1,11 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { decryptSecret } from "@/lib/crypto";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import { ExpiryCountdown } from "@/components/ExpiryCountdown";
+import { SecretContent } from "@/components/SecretContent";
 import { EyeIcon, EyeOffIcon } from "@/components/icons";
 
 type FetchedPayload = {
@@ -12,6 +14,7 @@ type FetchedPayload = {
   pwdSalt?: string;
   pwdIv?: string;
   burnAfterReading: boolean;
+  expiresInMs: number;
 };
 
 type Status =
@@ -19,7 +22,8 @@ type Status =
   | "not-found"
   | "key-missing"
   | "needs-passphrase"
-  | "revealed";
+  | "revealed"
+  | "expired";
 
 export default function ViewSecret({
   params: paramsPromise,
@@ -32,16 +36,28 @@ export default function ViewSecret({
   const [status, setStatus] = useState<Status>("loading");
   const [payload, setPayload] = useState<FetchedPayload | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
 
   const [passphraseInput, setPassphraseInput] = useState("");
   const [showPassphrase, setShowPassphrase] = useState(false);
   const [passphraseError, setPassphraseError] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState(false);
 
+  // Drops everything that could reproduce the secret, not just the view.
+  const handleExpire = useCallback(() => {
+    setSecret(null);
+    setPayload(null);
+    setPassphraseInput("");
+    setStatus("expired");
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
     async function run() {
+      // Counted from before the request, so network delay can only make the
+      // page hide the secret slightly early, never late.
+      const requestedAt = Date.now();
       const res = await fetch(`/api/secret/${id}`);
       if (cancelled) return;
 
@@ -51,7 +67,9 @@ export default function ViewSecret({
       }
 
       const data: FetchedPayload = await res.json();
+      if (cancelled) return;
       setPayload(data);
+      setExpiresAt(requestedAt + data.expiresInMs);
 
       if (data.pwdSalt && data.pwdIv) {
         setStatus("needs-passphrase");
@@ -95,6 +113,8 @@ export default function ViewSecret({
         pwdIv: payload.pwdIv,
         password: passphraseInput,
       });
+      // Key derivation is slow enough for the secret to expire meanwhile.
+      if (expiresAt === null || Date.now() >= expiresAt) return;
       setSecret(plaintext);
       setStatus("revealed");
     } catch {
@@ -117,6 +137,10 @@ export default function ViewSecret({
 
         {status === "not-found" && (
           <p className="text-sm text-red-400">{t.view.notFoundError}</p>
+        )}
+
+        {status === "expired" && (
+          <p className="text-sm text-muted">{t.view.expiredMessage}</p>
         )}
 
         {status === "key-missing" && (
@@ -171,10 +195,7 @@ export default function ViewSecret({
 
         {status === "revealed" && secret !== null && (
           <div className="space-y-4">
-            <p className="font-medium">{t.view.secretTitle}</p>
-            <pre className="whitespace-pre-wrap break-all rounded-xl border border-border bg-background p-3 text-sm">
-              {secret}
-            </pre>
+            <SecretContent secret={secret} t={t} />
             <p className="text-xs text-muted">
               {payload?.burnAfterReading
                 ? t.view.secretBurnedNotice
@@ -182,6 +203,17 @@ export default function ViewSecret({
             </p>
           </div>
         )}
+
+        {(status === "needs-passphrase" || status === "revealed") &&
+          expiresAt !== null && (
+            <div className="mt-4">
+              <ExpiryCountdown
+                expiresAt={expiresAt}
+                onExpire={handleExpire}
+                label={t.view.expiresLabel}
+              />
+            </div>
+          )}
       </div>
     </main>
   );

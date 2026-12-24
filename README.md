@@ -62,6 +62,8 @@ Two key-delivery modes, chosen when the sender optionally sets a passphrase
 - **Two key-delivery modes** — a key in the URL fragment, or a passphrase that never travels with the link at all
 - **Configurable lifetime** — 15 minutes, 1 hour, 6 hours, or 24 hours
 - **Optional burn-after-reading** — the first successful read deletes the secret server-side
+- **Expiry applies on screen too** — an opened secret counts down and is removed from the page when its lifetime ends
+- **JSON-aware viewer** — JSON secrets can be read as indented JSON, key/value rows with per-value copy, or plain text
 - **English / Spanish UI**, detected from the browser and switchable
 - Origin + `Sec-Fetch-Site` checks, per-IP rate limiting, strict payload validation, and a hardened Content-Security-Policy — see the [OWASP hardening notes](#security) below
 
