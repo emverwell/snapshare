@@ -58,9 +58,15 @@ export async function GET(
   // with a Lua script: anyone racing this already has the link and full
   // read access — the one-time guarantee is about limiting exposure, not
   // defending against a reader racing themselves.
-  const data = await getRedis().get<{ burnAfterReading: boolean }>(
-    `secret:${id}`
-  );
+  //
+  // The remaining TTL is read in the same transaction so the page can stop
+  // showing the secret when it expires, even if it was burned by this read.
+  // Sent as a duration, not a timestamp: the reader's clock may be wrong.
+  const [data, ttlMs] = await getRedis()
+    .multi()
+    .get<{ burnAfterReading: boolean }>(`secret:${id}`)
+    .pttl(`secret:${id}`)
+    .exec();
 
   if (!data) {
     return errorResponse(404, 'Secret not found or already burned');
@@ -70,5 +76,8 @@ export async function GET(
     await getRedis().del(`secret:${id}`);
   }
 
-  return NextResponse.json(data, { headers: NO_STORE_HEADERS });
+  return NextResponse.json(
+    { ...data, expiresInMs: Math.max(0, ttlMs) },
+    { headers: NO_STORE_HEADERS }
+  );
 }

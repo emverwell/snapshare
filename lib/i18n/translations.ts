@@ -65,6 +65,20 @@ export const translations = {
       unlockingButton: "Unlocking…",
       incorrectPassphrase: "That passphrase doesn't match. Try again.",
       secretTitle: "Your secret",
+      formatLabel: "Display format",
+      formatJson: "JSON",
+      formatPlainText: "Plain text",
+      formatKeyValue: "Key/value",
+      keyValueHint:
+        "Each button copies that value alone. The one at the top copies the whole original secret.",
+      expiresLabel: "Disappears from this page in",
+      expiredMessage:
+        "This secret has expired, so it's been removed from this page.",
+      jsonHint:
+        "Indented for display only. Copy always gives you the original, exactly as it was sent.",
+      copyButton: "Copy",
+      copiedButton: "Copied",
+      copyFailedButton: "Couldn't copy",
       secretBurnedNotice: "This link is now gone — it can't be opened again.",
       secretPersistsNotice: "This link stays available until it expires.",
     },
@@ -155,6 +169,20 @@ export const translations = {
       unlockingButton: "Desbloqueando…",
       incorrectPassphrase: "Esa frase secreta no coincide. Inténtalo de nuevo.",
       secretTitle: "Tu secreto",
+      formatLabel: "Formato de visualización",
+      formatJson: "JSON",
+      formatPlainText: "Texto plano",
+      formatKeyValue: "Clave/valor",
+      keyValueHint:
+        "Cada botón copia solo ese valor. El de arriba copia el secreto original completo.",
+      expiresLabel: "Desaparece de esta página en",
+      expiredMessage:
+        "Este secreto ha expirado, así que se ha eliminado de esta página.",
+      jsonHint:
+        "La sangría es solo visual. Copiar siempre te da el original, tal como se envió.",
+      copyButton: "Copiar",
+      copiedButton: "Copiado",
+      copyFailedButton: "No se pudo copiar",
       secretBurnedNotice: "Este enlace ya desapareció — no puede abrirse de nuevo.",
       secretPersistsNotice: "Este enlace seguirá disponible hasta que expire.",
     },
