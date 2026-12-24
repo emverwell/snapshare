@@ -5,6 +5,14 @@
 
 * added fixes for owasp top 10 ([a232566](https://github.com/emverwell/snapshare/commit/a232566b381577996bd5ab0c3485e5441cec65b4))
 
+## [1.3.0](https://github.com/emverwell/snapshare/compare/snapshare-v1.2.0...snapshare-v1.3.0) (2026-12-24)
+
+
+### Features
+
+* **token-view:** added new features to the secret viewer ([0d4a289](https://github.com/emverwell/snapshare/commit/0d4a289aecff5cbed65eb66d3744453fce5d4c6c))
+* **token-view:** added new features to the secret viewer ([b6072d7](https://github.com/emverwell/snapshare/commit/b6072d71e6c3eaf20c522bcc3bbf0a0e7ef6f39a))
+
 ## [1.2.0](https://github.com/emverwell/snapshare/compare/snapshare-v1.1.0...snapshare-v1.2.0) (2026-09-20)
 
 
